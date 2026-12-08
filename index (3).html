@@ -1,327 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HoopMap – Basketball Shot Map & Stats Tracker</title>
-<meta name="description" content="Free basketball shot charts and stats tracker. Click the court to log shots, see live stats, and share a link.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏀%3C/text%3E%3C/svg%3E">
-<script>try{var t=localStorage.getItem('hoopmap.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basketball Shot Map</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
-:root{--bg:#f3f4f6;--card:#fff;--tx:#13171e;--mut:#667085;--line:#b9c0cc;--court:#f4e5c8;--brd:#e1e4ea;--acc:#f26a10;--good:#16a34a;--bad:#dc2626;--warn:#d97706;--rim:#f26a10}
-:root[data-theme=dark]{--bg:#0d1015;--card:#171b22;--tx:#eef1f5;--mut:#8b95a5;--line:#52607a;--court:#1d2430;--brd:#272e3a;--good:#34d399;--bad:#f87171;--warn:#fbbf24}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:5}
-.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}.logo i{font-style:normal;color:var(--acc)}
-.tag{color:var(--mut);font-size:12px;flex:1}
-main{max-width:1100px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:14px;margin-bottom:14px}
-h2{margin:0 0 10px;font-size:17px}h3{margin:0 0 8px}
-.tabs{display:flex;gap:6px;margin-bottom:14px}
-.tabs button{flex:1;padding:10px;border:1px solid var(--brd);background:var(--card);color:var(--tx);border-radius:10px;font-weight:600;cursor:pointer}
-.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn,.chip{border:1px solid var(--brd);background:var(--bg);color:var(--tx);border-radius:9px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;transition:.12s}
-.btn:hover,.chip:hover{border-color:var(--acc)}
-.btn.pri,.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn.dng{color:var(--bad)}.btn.sm{padding:5px 9px;font-size:13px}
-.chip.g.on{background:var(--good);border-color:var(--good)}.chip.r.on{background:var(--bad);border-color:var(--bad)}
-.chips,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.between{justify-content:space-between}
-input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--brd);border-radius:9px;padding:8px 10px;min-width:0}
-input.ghost{font-size:17px;font-weight:700;background:transparent;border-color:transparent;padding:2px 6px}input.ghost:focus{border-color:var(--acc)}
-.prow{display:flex;gap:8px;margin-bottom:8px}.prow input:nth-child(2){flex:1}.num{width:64px;text-align:center}
-.mut{color:var(--mut);font-size:13px}.ban{background:var(--acc);color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.ban.err{background:var(--bad)}.ban .btn{color:#000}
-.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
-@media(max-width:820px){.grid{grid-template-columns:1fr}}
-.court{width:100%;height:auto;display:block;touch-action:manipulation;cursor:crosshair;border-radius:10px}
-.shot{cursor:pointer}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-bottom:12px}
-.k{background:var(--bg);border-radius:10px;padding:10px;text-align:center}.k b{display:block;font-size:19px}.k span{font-size:12px;color:var(--mut)}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
-th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--brd)}th:first-child,td:first-child{text-align:left}
-th{color:var(--mut);font-weight:600}td small{color:var(--mut)}
-#tip{position:fixed;z-index:50;pointer-events:none;background:#0d1015;color:#fff;padding:8px 10px;border-radius:8px;font-size:13px;display:none;box-shadow:0 4px 14px #0006;max-width:190px}
-dialog{border:1px solid var(--brd);border-radius:14px;background:var(--card);color:var(--tx);width:min(420px,92vw);padding:18px}
-dialog::backdrop{background:#0008}dialog label{display:block;margin:10px 0 4px;font-size:12px;color:var(--mut);font-weight:600}dialog select{width:100%}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0d1015;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:14px}
-.legend{font-size:12px;color:var(--mut);margin-top:8px}
-.empty{text-align:center;padding:30px}
-</style>
-</head>
-<body>
-<header><div class="logo">Hoop<i>Map</i></div><div class="tag">Shot charts &amp; stats</div>
-<button class="btn" data-a="theme" title="Toggle light/dark">◐</button><button class="btn pri" data-a="share">Share</button></header>
-<main id="app"></main>
-<dialog id="dlg"></dialog><dialog id="sdlg"></dialog><div id="tip"></div>
+:root{color-scheme:dark}*{box-sizing:border-box}body{background:#0b1220;color:#e5eaf2;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.panel{background:#131e30;border:1px solid #26364d;border-radius:16px}.muted{color:#93a4ba}
+.btn{border:1px solid #34465f;border-radius:10px;padding:9px 13px;font-weight:650;background:#1d2b40;transition:.15s}.btn:hover{background:#293b55}.btn.active{background:#0f766e;border-color:#2dd4bf;color:white}.btn.primary{background:#0f766e;border-color:#0f766e}.btn.danger{background:#7f1d1d;border-color:#991b1b}
+.field{width:100%;background:#0c1626;border:1px solid #34465f;border-radius:9px;padding:9px;color:#f8fafc;min-width:0}
+.tab{padding:10px 16px;border-radius:10px;color:#a9b8ca;font-weight:700}.tab.active{background:#0f766e;color:white}
+.court{position:relative;width:100%;aspect-ratio:2 / 1;background:#c9824d;border:5px solid #f4e7d7;border-radius:12px;overflow:visible;cursor:crosshair;touch-action:manipulation}
+.court-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.marker{position:absolute;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;border:2px solid white;display:grid;place-items:center;font-size:12px;font-weight:900;z-index:4;cursor:pointer;box-shadow:0 1px 5px #0008}
+.marker.make{background:#22c55e;color:#06230f}.marker.miss{background:#ef4444;color:white}.marker.selected{outline:3px solid #facc15;outline-offset:2px}
+.marker[data-tip]:hover,.marker[data-tip]:focus-visible{z-index:20}
+.marker[data-tip]:hover::after,.marker[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:230px;white-space:pre-line;text-align:left;background:#101b2c;color:#f8fafc;border:1px solid #64748b;border-radius:9px;padding:9px 11px;font-size:12px;line-height:1.5;font-weight:500;box-shadow:0 5px 18px #0009;pointer-events:none}
+table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;background:#1a2940}td,th{padding:11px 12px;border-bottom:1px solid #26364d}tbody tr:hover{background:#1a2940}
+.stat{background:#0c1626;border:1px solid #26364d;border-radius:12px;padding:13px}.stat strong{display:block;font-size:23px;margin-top:3px}
+@media(max-width:700px){.marker{width:19px;height:19px}}
+</style></head>
+<body class="min-h-screen">
+<div class="max-w-7xl mx-auto p-3 sm:p-6">
+<header class="flex flex-wrap items-center justify-between gap-3 mb-5">
+ <div><div class="text-xs uppercase tracking-[.2em] text-teal-400 font-bold">Basketball tools</div><h1 class="text-2xl sm:text-3xl font-black tracking-tight">Basketball Shot Map</h1><p class="muted text-sm mt-1">Track each game separately and keep season totals.</p></div>
+ <div class="flex flex-wrap gap-2"><button class="btn" onclick="shareTeam()">Share team</button><button class="btn" onclick="exportBackup()">Export backup</button><label class="btn cursor-pointer">Import backup<input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)"></label><span id="saveStatus" class="text-xs muted self-center px-2">Saved locally</span></div>
+</header>
+
+<div class="panel p-3 sm:p-4 mb-5 flex flex-wrap items-end gap-3">
+ <label class="text-xs muted flex-1 min-w-40">Team<select id="teamSelect" class="field mt-1" onchange="switchTeam(this.value)"></select></label>
+ <button class="btn primary" onclick="newTeam()">+ New team</button>
+ <button class="btn" onclick="renameTeam()">Rename team</button>
+ <label class="text-xs muted flex-1 min-w-40">Current game<select id="gameSelect" class="field mt-1" onchange="switchGame(this.value)"></select></label>
+ <button class="btn primary" onclick="newGame()">+ New game</button>
+ <button class="btn" onclick="renameGame()">Rename game</button>
+ <span id="gameCount" class="text-xs muted self-center"></span>
+</div>
+<nav class="flex gap-2 p-1 panel mb-5 w-fit"><button class="tab active" data-page="shots" onclick="showPage('shots')">Shot Map</button><button class="tab" data-page="stats" onclick="showPage('stats')">Statistics</button><button class="tab" data-page="overall" onclick="showPage('overall')">Overall</button></nav>
+
+<section id="page-shots">
+<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,.8fr)] gap-4">
+ <div class="panel p-3 sm:p-5">
+  <div class="flex flex-wrap justify-between gap-3 items-center mb-4"><div><h2 class="font-bold text-lg" id="mapGameTitle">Game 1 shot map</h2><p class="muted text-xs">Choose a player and shot result, then tap the court.</p></div><div class="flex gap-2 flex-wrap"><button class="btn" onclick="undoShot()">Undo last shot</button><button id="doneBtn" class="btn primary" onclick="finishGame()">Done with game</button></div></div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+   <label class="text-xs muted">Active player<select id="activePlayer" class="field mt-1" onchange="renderAll()"></select></label>
+   <label class="text-xs muted">Shot type<select id="shotType" class="field mt-1"><option value="2PT">2-pointer</option><option value="3PT">3-pointer</option><option value="Layup">Layup (2 points)</option></select></label>
+   <label class="text-xs muted">Result<select id="shotResult" class="field mt-1"><option value="make">Made</option><option value="miss">Missed</option></select></label>
+  </div>
+  <div class="flex flex-wrap gap-2 mb-3"><button id="fadeBtn" class="btn" onclick="toggleOption('fadeaway')">Fadeaway: Off</button><button id="contestBtn" class="btn" onclick="toggleOption('contested')">Contested: Off</button><button class="btn" onclick="clearOptions()">Reset options</button></div>
+  <div id="court" class="court" aria-label="Basketball court" onclick="courtClick(event)">
+   <svg class="court-lines" viewBox="0 0 500 250" preserveAspectRatio="none">
+    <!-- Consistent scale: 500 px = 50 ft across; 250 px = 25 ft of court depth -->
+    <g stroke="#fff4e8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M0 0 H500 M0 0 V250 M500 0 V250"/>
+     <!-- High-school three-point line: 19 ft 9 in radius from the basket -->
+     <path d="M52.5 0 V52.5 A197.5 197.5 0 0 0 447.5 52.5 V0"/>
+     <!-- 12-foot-wide, 19-foot-deep high-school lane -->
+     <path d="M190 0 V190 H310 V0"/>
+     <!-- Six-foot free-throw circle, split at the foul line -->
+     <path d="M190 190 A60 60 0 0 0 310 190"/>
+     <path d="M310 190 A60 60 0 0 0 190 190" stroke-dasharray="7 7"/>
+     <!-- Backboard and regulation hoop location -->
+     <path d="M222 16 H278" stroke-width="4"/>
+     <circle cx="250" cy="28.5" r="7.5" stroke-width="2.4"/>
+    </g>
+   </svg>
+   <div id="markers"></div>
+  </div>
+  <div id="reviewPanel" class="panel p-3 mt-3 hidden"><div class="flex flex-wrap items-end gap-3"><div class="flex-1 min-w-36"><label class="text-xs muted">Shot filter<select id="shotFilter" class="field mt-1" onchange="setReviewFilter(this.value)"><option value="all">All shots</option><option value="fadeaway">Fadeaway shots only</option><option value="contested">Contested shots only</option></select></label></div><div class="flex-1 min-w-36"><label class="text-xs muted">Shot map view<select id="mapMode" class="field mt-1" onchange="setMapMode(this.value)"><option value="team">Entire team</option><option value="player">One player at a time</option></select></label></div><div id="reviewPlayerWrap" class="flex-1 min-w-36 hidden"><label class="text-xs muted">Player<select id="reviewPlayer" class="field mt-1" onchange="renderCourt()"></select></label></div><button class="btn" onclick="reopenGame()">Reopen game for editing</button></div></div><div class="flex flex-wrap gap-4 text-xs muted mt-3"><span><i class="inline-block w-3 h-3 rounded-full bg-green-500 mr-1"></i>Made</span><span><i class="inline-block w-3 h-3 rounded-full bg-red-500 mr-1"></i>Missed</span><span>Tap a marker to edit or delete it.</span></div>
+ </div>
+ <aside class="panel p-4">
+  <h2 class="font-bold text-lg mb-1">Selected shot</h2><p class="muted text-xs mb-4">Select a dot on the court to change its details.</p>
+  <div id="shotEditor" class="space-y-3"><p class="muted text-sm">No shot selected.</p></div>
+  <hr class="border-slate-700 my-5">
+  <div class="flex items-center justify-between gap-2 mb-3"><h3 class="font-bold">Roster</h3><button id="addPlayer" class="btn text-xs" onclick="addPlayer()">+ Add player</button></div>
+  <p class="muted text-xs mb-2" id="rosterCount"></p>
+  <div class="mt-3 grid grid-cols-2 gap-2"><label class="text-xs muted">Player name<input id="playerName" class="field mt-1" placeholder="Player name" onchange="renamePlayer()"></label><label class="text-xs muted">Jersey number<input id="playerNumber" class="field mt-1" type="number" min="0" max="99" step="1" onchange="renamePlayerNumber()"></label></div>
+  <div id="playerQuickStats" class="grid grid-cols-2 gap-2 mt-4"></div>
+ </aside>
+</div>
+<div class="panel p-4 mt-4"><div class="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 class="font-bold">Shot log</h2><p class="muted text-xs">All attempts in this game for the selected player.</p></div><button class="btn danger" onclick="clearPlayerShots()">Clear this player's shots in this game</button></div><div class="overflow-x-auto"><table><thead><tr><th>Player</th><th>Shot</th><th>Result</th><th>Details</th><th></th></tr></thead><tbody id="shotLog"></tbody></table></div></div>
+</section>
+
+<section id="page-overall" class="hidden">
+ <div class="mb-4"><h2 class="text-xl font-bold" id="overallTitle">Overall team overview</h2><p class="muted text-sm">Every shot from every game for the selected team.</p></div>
+ <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,.8fr)] gap-4">
+  <div class="panel p-3 sm:p-5"><h3 class="font-bold mb-3">Overall shot map</h3><div id="overallCourt" class="court" style="cursor:default">
+   <svg class="court-lines" viewBox="0 0 500 250" preserveAspectRatio="none"><g stroke="#fff4e8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0 H500 M0 0 V250 M500 0 V250"/><path d="M52.5 0 V52.5 A197.5 197.5 0 0 0 447.5 52.5 V0"/><path d="M190 0 V190 H310 V0"/><path d="M190 190 A60 60 0 0 0 310 190"/><path d="M310 190 A60 60 0 0 0 190 190" stroke-dasharray="7 7"/><path d="M222 16 H278" stroke-width="4"/><circle cx="250" cy="28.5" r="7.5"/></g></svg><div id="overallMarkers"></div>
+  </div><div class="flex gap-4 text-xs muted mt-3"><span>🟢 Made</span><span>🔴 Missed</span><span id="overallShotCount"></span></div></div>
+  <div class="panel p-4"><h3 class="font-bold mb-3">Overall team stats</h3><div id="overallCards" class="grid grid-cols-2 gap-2"></div></div>
+ </div>
+ <div class="panel p-3 sm:p-4 mt-4"><h3 class="font-bold mb-3">Overall player stats</h3><div class="overflow-x-auto"><table><thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>FG%</th><th>2PT</th><th>2P%</th><th>3PT</th><th>3P%</th><th>Layups</th><th>Fadeaways</th><th>Contested</th></tr></thead><tbody id="overallPlayerStats"></tbody></table></div></div>
+</section>
+<section id="page-stats" class="hidden">
+ <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h2 class="text-xl font-bold">Statistics</h2><p class="muted text-sm">Compare this game with totals across every saved game.</p></div><div class="flex gap-2"><button id="gameStatsBtn" class="btn active" onclick="setStatsScope('game')">This game</button><button id="overallStatsBtn" class="btn" onclick="setStatsScope('overall')">Overall</button></div></div>
+ <div class="panel p-3 sm:p-4 mb-4"><div class="flex flex-wrap justify-between gap-2 items-center mb-3"><h3 class="font-bold" id="statsHeading">Game 1 statistics</h3><span class="muted text-xs" id="statsSubheading"></span></div><div id="teamCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div></div>
+ <div class="panel p-3 sm:p-4"><h3 class="font-bold mb-3">Player shooting stats</h3><div class="overflow-x-auto"><table><thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>FG%</th><th>2PT</th><th>2P%</th><th>3PT</th><th>3P%</th><th>Layups</th><th>Fadeaways</th><th>Contested</th></tr></thead><tbody id="playerStats"></tbody></table></div></div>
+</section>
+<footer class="text-center text-xs muted py-6">Basketball Shot Map · Up to 15 players · Games save automatically in this browser.</footer>
+</div>
 <script>
-'use strict';
-const K='hoopmap.v1';
-const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $=q=>document.querySelector(q);
-const TL={'2':'2PT','3':'3PT',L:'Layup'};
-let S={teams:[],games:[],team:null,game:null},RO=false,tab='game',err='',ed=null;
-const sel={p:null,t:'2',m:true,c:false,f:false};
-const ov={team:'',player:'',scope:'done'};
-const team=id=>S.teams.find(t=>t.id==id),game=id=>S.games.find(g=>g.id==id);
-const pl=id=>{for(const t of S.teams){const p=t.players.find(p=>p.id==id);if(p)return p}};
-const pts=s=>s.m?(s.t=='3'?3:2):0;
-
-function clean(o){
-  if(!o||!Array.isArray(o.teams)||!Array.isArray(o.games))throw new Error('bad');
-  const str=(v,n)=>String(v==null?'':v).slice(0,n);
-  const teams=o.teams.map(t=>({id:str(t.id,24),name:str(t.name,40)||'Team',players:(Array.isArray(t.players)?t.players:[]).map(p=>({id:str(p.id,24),name:str(p.name,30),num:str(p.num,3)}))}));
-  if(!teams.every(t=>t.id&&t.players.every(p=>p.id)))throw new Error('bad');
-  const games=o.games.map(g=>{
-    const t=teams.find(t=>t.id==g.teamId);if(!t||!g.id)return null;
-    const ids=new Set(t.players.map(p=>p.id));
-    return{id:str(g.id,24),name:str(g.name,40)||'Game',teamId:t.id,done:!!g.done,
-      shots:(Array.isArray(g.shots)?g.shots:[]).filter(s=>s&&['2','3','L'].includes(s.t)&&isFinite(s.x)&&isFinite(s.y)&&ids.has(s.p)).map(s=>({id:str(s.id,24)||uid(),p:s.p,x:+s.x,y:+s.y,t:s.t,m:!!s.m,c:!!s.c,f:!!s.f}))};
-  }).filter(Boolean);
-  return{teams,games,team:o.team,game:o.game};
+const STORE='basketNewShotMap_v1';
+const ROSTER_NAMES=['Chewy','Whit','Hugo','Mason','Aiden','Riley','Ellvin','Eli','CJ','Parker','Tyson','Harrison'];
+const makeRoster=()=>Array.from({length:12},(_,i)=>({id:i+1,num:i+1,name:ROSTER_NAMES[i]||('Player '+(i+1))}));
+let teams=[{id:1,name:'Team 1',players:makeRoster()}],games=[{id:1,teamId:1,name:'Game 1',shots:[],completed:false}];
+let selectedTeamId=1,selectedGameId=1,selectedShotId=null,options={fadeaway:false,contested:false},shotCounter=1,statsScope='game',reviewFilter='all',mapMode='team';
+const currentTeam=()=>teams.find(t=>t.id===selectedTeamId)||teams[0];
+const currentGame=()=>games.find(g=>g.id===selectedGameId&&g.teamId===selectedTeamId)||games.find(g=>g.teamId===selectedTeamId)||games[0];
+const player=id=>currentTeam().players.find(p=>p.id===Number(id));
+function save(){try{localStorage.setItem(STORE,JSON.stringify({version:3,teams,games,selectedTeamId,selectedGameId,shotCounter}));document.getElementById('saveStatus').textContent='Saved locally';}catch(e){document.getElementById('saveStatus').textContent='Could not save';}}
+function showPage(page){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.add('hidden'));document.getElementById('page-'+page).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===page));renderAll();}
+function switchTeam(id){selectedTeamId=Number(id);const g=games.find(x=>x.teamId===selectedTeamId);if(!g){const n=Math.max(0,...games.map(x=>x.id))+1;games.push({id:n,teamId:selectedTeamId,name:'Game 1',shots:[],completed:false});selectedGameId=n;}else selectedGameId=g.id;selectedShotId=null;save();renderAll();}
+function newTeam(){const name=prompt('Name the new team:','Team '+(teams.length+1));if(!name||!name.trim())return;const id=Math.max(0,...teams.map(t=>t.id))+1;teams.push({id,name:name.trim(),players:makeRoster().map((p,i)=>({...p,id:i+1}))});selectedTeamId=id;const gid=Math.max(0,...games.map(g=>g.id))+1;games.push({id:gid,teamId:id,name:'Game 1',shots:[],completed:false});selectedGameId=gid;selectedShotId=null;save();renderAll();}
+function renameTeam(){const t=currentTeam(),name=prompt('Rename team:',t.name);if(name&&name.trim()){t.name=name.trim();save();renderAll();}}
+function switchGame(id){selectedGameId=Number(id);selectedShotId=null;reviewFilter='all';mapMode='team';save();renderAll();}
+function newGame(){const next=Math.max(0,...games.map(g=>g.id))+1;const g={id:next,teamId:selectedTeamId,name:'Game '+(games.filter(x=>x.teamId===selectedTeamId).length+1),shots:[],completed:false};games.push(g);selectedGameId=g.id;selectedShotId=null;reviewFilter='all';mapMode='team';save();renderAll();}
+function renameGame(){const g=currentGame(),name=prompt('Name this game:',g.name);if(name&&name.trim()){g.name=name.trim();save();renderAll();}}
+function addPlayer(){const roster=currentTeam().players;if(roster.length>=15){alert('Each team can have up to 15 players.');return;}const i=roster.length;roster.push({id:Math.max(0,...roster.map(p=>p.id))+1,num:i+1,name:'Player '+(i+1)});save();renderAll();document.getElementById('activePlayer').value=roster[roster.length-1].id;renderAll();}
+function toggleOption(k){options[k]=!options[k];renderOptions();}
+function clearOptions(){options={fadeaway:false,contested:false};renderOptions();}
+function renderOptions(){document.getElementById('fadeBtn').textContent='Fadeaway: '+(options.fadeaway?'On':'Off');document.getElementById('contestBtn').textContent='Contested: '+(options.contested?'On':'Off');document.getElementById('fadeBtn').classList.toggle('active',options.fadeaway);document.getElementById('contestBtn').classList.toggle('active',options.contested);}
+function courtClick(e){if(currentGame().completed){alert('This game is marked done. Reopen it to add or edit shots.');return;}if(e.target.closest('.marker'))return;const r=document.getElementById('court').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100,pid=Number(document.getElementById('activePlayer').value);if(!player(pid))return;currentGame().shots.push({id:shotCounter++,playerId:pid,x,y,type:document.getElementById('shotType').value,make:document.getElementById('shotResult').value==='make',fadeaway:options.fadeaway,contested:options.contested});selectedShotId=null;save();renderAll();}
+function selectShot(id){if(currentGame().completed)return;selectedShotId=Number(id);renderAll();}
+function currentShot(){return currentGame().shots.find(s=>s.id===selectedShotId);}
+function updateShot(key,value){const s=currentShot();if(!s||currentGame().completed)return;s[key]=value;save();renderAll();}
+function deleteShot(id){if(currentGame().completed)return;const g=currentGame();g.shots=g.shots.filter(s=>s.id!==Number(id));if(selectedShotId===Number(id))selectedShotId=null;save();renderAll();}
+function undoShot(){const g=currentGame();if(g.completed||!g.shots.length)return;g.shots.pop();selectedShotId=null;save();renderAll();}
+function clearPlayerShots(){const pid=Number(document.getElementById('activePlayer').value),p=player(pid);if(!p||currentGame().completed)return;if(!confirm('Delete all '+p.name+' shots from '+currentGame().name+'?'))return;currentGame().shots=currentGame().shots.filter(s=>s.playerId!==pid);selectedShotId=null;save();renderAll();}
+function renamePlayer(){const p=player(document.getElementById('activePlayer').value);if(!p)return;const v=document.getElementById('playerName').value.trim();if(v)p.name=v;save();renderAll();}
+function renamePlayerNumber(){const p=player(document.getElementById('activePlayer').value);if(!p)return;const field=document.getElementById('playerNumber'),v=Number(field.value);if(field.value.trim()===''||!Number.isInteger(v)||v<0||v>99){alert('Enter a whole-number jersey number from 0 to 99.');field.value=p.num;return;}p.num=v;save();renderAll();}
+function finishGame(){const g=currentGame();if(!g.shots.length&&!confirm('There are no shots recorded. Mark this game done anyway?'))return;g.completed=true;selectedShotId=null;reviewFilter='all';mapMode='team';save();renderAll();}
+function reopenGame(){currentGame().completed=false;save();renderAll();}
+function setReviewFilter(v){reviewFilter=v;renderCourt();}
+function setMapMode(v){mapMode=v;document.getElementById('reviewPlayerWrap').classList.toggle('hidden',v!=='player');renderCourt();}
+function statsForShots(a){const made=a.filter(s=>s.make),twos=a.filter(s=>s.type!=='3PT'),threes=a.filter(s=>s.type==='3PT');return {fga:a.length,fgm:made.length,pts:made.reduce((n,s)=>n+(s.type==='3PT'?3:2),0),twoA:twos.length,twoM:twos.filter(s=>s.make).length,threeA:threes.length,threeM:threes.filter(s=>s.make).length,layups:a.filter(s=>s.type==='Layup').length,fade:a.filter(s=>s.fadeaway).length,cont:a.filter(s=>s.contested).length};}
+function pct(m,a){return a?(100*m/a).toFixed(1)+'%':'—';}
+function renderAll(){
+ const g=currentGame(),t=currentTeam(),teamSel=document.getElementById('teamSelect'),gameSel=document.getElementById('gameSelect');
+ teamSel.innerHTML=teams.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');teamSel.value=String(selectedTeamId);
+ const teamGames=games.filter(x=>x.teamId===selectedTeamId);gameSel.innerHTML=teamGames.map(x=>'<option value="'+x.id+'">'+esc(x.name)+(x.completed?' ✓':'')+'</option>').join('');gameSel.value=String(g.id);
+ document.getElementById('gameCount').textContent=teamGames.length+' games · '+t.players.length+'/15 players';
+ document.getElementById('mapGameTitle').textContent=g.name+' · '+t.name+' shot map';
+ const active=document.getElementById('activePlayer'),prev=active.value;active.innerHTML=t.players.map(p=>'<option value="'+p.id+'">#'+p.num+' · '+esc(p.name)+'</option>').join('');if(t.players.some(p=>String(p.id)===prev))active.value=prev;else active.value=String(t.players[0].id);
+ const p=player(active.value)||t.players[0];document.getElementById('rosterCount').textContent=t.players.length+' of 15 players on '+t.name;document.getElementById('playerName').value=p.name;document.getElementById('playerNumber').value=p.num;document.getElementById('addPlayer').disabled=t.players.length>=15;
+ document.getElementById('doneBtn').textContent=g.completed?'Game completed ✓':'Done with game';document.getElementById('doneBtn').disabled=g.completed;document.getElementById('reviewPanel').classList.toggle('hidden',!g.completed);
+ document.getElementById('court').style.cursor=g.completed?'default':'crosshair';
+ const rp=document.getElementById('reviewPlayer');rp.innerHTML=t.players.map(x=>'<option value="'+x.id+'">#'+x.num+' · '+esc(x.name)+'</option>').join('');
+ document.getElementById('reviewPlayerWrap').classList.toggle('hidden',!g.completed||mapMode!=='player');
+ renderCourt();renderShotLog(p);renderEditor();renderQuick(p);renderStats();renderOverall();renderOptions();
 }
-function load(){try{const r=localStorage.getItem(K);if(r)return clean(JSON.parse(r))}catch(e){}return{teams:[],games:[],team:null,game:null}}
-function save(){if(RO)return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Could not save – browser storage is full or blocked')}}
-function fix(){
-  if(!team(S.team))S.team=S.teams[0]?S.teams[0].id:null;
-  if(!game(S.game)){const g=S.games.find(g=>g.teamId==S.team)||S.games[0];S.game=g?g.id:null}
+function shotHoverText(s,gameName){
+ const p=player(s.playerId),parts=[gameName||'Game',p?'#'+p.num+' · '+p.name:'Unknown player',s.type==='Layup'?'Layup · 2 points':s.type,s.make?'Made':'Missed',s.fadeaway?'Fadeaway':'Not a fadeaway',s.contested?'Contested':'Not contested'];
+ return parts.join('\n');
 }
-function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2800)}
-
-/* ---------- stats ---------- */
-function calc(sh){
-  const r={n:0,mk:0,pts:0,'2':[0,0],'3':[0,0],L:[0,0],F:[0,0],C:[0,0]};
-  for(const s of sh){
-    r.n++;if(s.m){r.mk++;r.pts+=pts(s)}
-    r[s.t][0]++;if(s.m)r[s.t][1]++;
-    if(s.f){r.F[0]++;if(s.m)r.F[1]++}
-    if(s.c){r.C[0]++;if(s.m)r.C[1]++}
-  }
-  return r;
+function renderCourt(){let a=currentGame().shots;if(currentGame().completed&&reviewFilter==='fadeaway')a=a.filter(s=>s.fadeaway);if(currentGame().completed&&reviewFilter==='contested')a=a.filter(s=>s.contested);if(currentGame().completed&&mapMode==='player')a=a.filter(s=>s.playerId===Number(document.getElementById('reviewPlayer').value||currentTeam().players[0].id));document.getElementById('markers').innerHTML=a.map(s=>{const tip=esc(shotHoverText(s,currentGame().name));return '<button class="marker '+(s.make?'make':'miss')+' '+(s.id===selectedShotId?'selected':'')+'" style="left:'+s.x+'%;top:'+s.y+'%" data-tip="'+tip+'" aria-label="'+tip.replace(/\n/g,', ')+'" title="'+tip.replace(/\n/g,' · ')+'" onclick="event.stopPropagation();selectShot('+s.id+')">'+(s.make?'✓':'×')+'</button>';}).join('');}
+function renderEditor(){const s=currentShot(),box=document.getElementById('shotEditor');if(currentGame().completed){box.innerHTML='<p class="muted text-sm">Game completed. Reopen the game to edit shots.</p>';return;}if(!s){box.innerHTML='<p class="muted text-sm">No shot selected. Tap a marker to edit it.</p>';return;}box.innerHTML='<div class="text-sm font-semibold">'+esc(player(s.playerId)?.name||'Player')+' · Shot #'+s.id+'</div><label class="block text-xs muted">Player<select class="field mt-1" onchange="updateShot(\'playerId\',Number(this.value))">'+currentTeam().players.map(p=>'<option value="'+p.id+'" '+(p.id===s.playerId?'selected':'')+'>#'+p.num+' · '+esc(p.name)+'</option>').join('')+'</select></label><label class="block text-xs muted">Shot type<select class="field mt-1" onchange="updateShot(\'type\',this.value)"><option value="2PT" '+(s.type==='2PT'?'selected':'')+'>2PT</option><option value="3PT" '+(s.type==='3PT'?'selected':'')+'>3PT</option><option value="Layup" '+(s.type==='Layup'?'selected':'')+'>Layup</option></select></label><label class="block text-xs muted">Result<select class="field mt-1" onchange="updateShot(\'make\',this.value===\'true\')"><option value="true" '+(s.make?'selected':'')+'>Made</option><option value="false" '+(!s.make?'selected':'')+'>Missed</option></select></label><div class="flex gap-2"><button class="btn '+(s.fadeaway?'active':'')+'" onclick="updateShot(\'fadeaway\',!currentShot().fadeaway)">Fadeaway</button><button class="btn '+(s.contested?'active':'')+'" onclick="updateShot(\'contested\',!currentShot().contested)">Contested</button></div><button class="btn danger w-full" onclick="deleteShot('+s.id+')">Delete shot</button>';}
+function renderQuick(p){const s=statsForShots(currentGame().shots.filter(x=>x.playerId===p.id));document.getElementById('playerQuickStats').innerHTML=[['Points',s.pts],['FG',s.fgm+'/'+s.fga],['FG%',pct(s.fgm,s.fga)],['3P%',pct(s.threeM,s.threeA)]].map(x=>'<div class="stat"><span class="muted text-xs">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');}
+function renderShotLog(p){const a=currentGame().shots.filter(s=>s.playerId===p.id);document.getElementById('shotLog').innerHTML=a.slice().reverse().map(s=>'<tr><td>'+esc(p.name)+'</td><td>'+s.type+'</td><td><span class="'+(s.make?'text-green-400':'text-red-400')+' font-bold">'+(s.make?'Made':'Missed')+'</span></td><td>'+(s.fadeaway?'Fadeaway · ':'')+(s.contested?'Contested':'—')+'</td><td><button class="btn text-xs" onclick="selectShot('+s.id+')">Edit</button></td></tr>').join('')||'<tr><td colspan="5" class="muted">No shots recorded for this player in this game yet.</td></tr>';}
+function setStatsScope(scope){statsScope=scope;renderStats();}
+function renderStats(){const shots=statsScope==='overall'?games.filter(g=>g.teamId===selectedTeamId).flatMap(g=>g.shots):currentGame().shots;document.getElementById('gameStatsBtn').classList.toggle('active',statsScope==='game');document.getElementById('overallStatsBtn').classList.toggle('active',statsScope==='overall');document.getElementById('statsHeading').textContent=statsScope==='overall'?currentTeam().name+' overall statistics':currentGame().name+' statistics';document.getElementById('statsSubheading').textContent=statsScope==='overall'?'Across '+games.filter(g=>g.teamId===selectedTeamId).length+' games for this team':'Only this game';const s=statsForShots(shots),gamesWithShots=games.filter(g=>g.teamId===selectedTeamId&&g.shots.length).length;document.getElementById('teamCards').innerHTML=[['Points',s.pts],['Made shots',s.fgm+'/'+s.fga],['Field goal %',pct(s.fgm,s.fga)],['Games recorded',statsScope==='overall'?gamesWithShots:1],['2PT made',s.twoM+'/'+s.twoA],['3PT made',s.threeM+'/'+s.threeA],['Layups made',shots.filter(x=>x.type==='Layup'&&x.make).length],['Attempts',s.fga]].map(x=>'<div class="stat"><span class="muted text-xs">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');document.getElementById('playerStats').innerHTML=currentTeam().players.map(p=>{const a=shots.filter(x=>x.playerId===p.id),v=statsForShots(a);return '<tr><td class="font-semibold">#'+p.num+' · '+esc(p.name)+'</td><td>'+v.pts+'</td><td>'+v.fgm+'/'+v.fga+'</td><td>'+pct(v.fgm,v.fga)+'</td><td>'+v.twoM+'/'+v.twoA+'</td><td>'+pct(v.twoM,v.twoA)+'</td><td>'+v.threeM+'/'+v.threeA+'</td><td>'+pct(v.threeM,v.threeA)+'</td><td>'+v.layups+'</td><td>'+v.fade+'</td><td>'+v.cont+'</td></tr>';}).join('');}
+function overallShots(){return games.filter(g=>g.teamId===selectedTeamId).flatMap(g=>g.shots||[]);}
+function renderOverall(){
+ const shots=overallShots(),t=currentTeam(),s=statsForShots(shots);
+ document.getElementById('overallTitle').textContent=t.name+' · Overall';
+ document.getElementById('overallShotCount').textContent=shots.length+' total shots';
+ document.getElementById('overallMarkers').innerHTML=games.filter(g=>g.teamId===selectedTeamId).flatMap(g=>(g.shots||[]).map(x=>({shot:x,game:g}))).map(({shot:x,game})=>{const tip=esc(shotHoverText(x,game.name));return '<span class="marker '+(x.make?'make':'miss')+'" style="left:'+x.x+'%;top:'+x.y+'%;pointer-events:auto" data-tip="'+tip+'" title="'+tip.replace(/\n/g,' · ')+'"></span>';}).join('');
+ document.getElementById('overallCards').innerHTML=[['Points',s.pts],['Made shots',s.fgm+'/'+s.fga],['Field goal %',pct(s.fgm,s.fga)],['Games',games.filter(g=>g.teamId===selectedTeamId).length],['2PT made',s.twoM+'/'+s.twoA],['3PT made',s.threeM+'/'+s.threeA],['Layups made',shots.filter(x=>x.type==='Layup'&&x.make).length],['Attempts',s.fga],['Fadeaways',s.fade],['Contested',s.cont]].map(x=>'<div class="stat"><span class="muted text-xs">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
+ document.getElementById('overallPlayerStats').innerHTML=t.players.map(p=>{const a=shots.filter(x=>x.playerId===p.id),v=statsForShots(a);return '<tr><td class="font-semibold">#'+p.num+' · '+esc(p.name)+'</td><td>'+v.pts+'</td><td>'+v.fgm+'/'+v.fga+'</td><td>'+pct(v.fgm,v.fga)+'</td><td>'+v.twoM+'/'+v.twoA+'</td><td>'+pct(v.twoM,v.twoA)+'</td><td>'+v.threeM+'/'+v.threeA+'</td><td>'+pct(v.threeM,v.threeA)+'</td><td>'+v.layups+'</td><td>'+v.fade+'</td><td>'+v.cont+'</td></tr>';}).join('');
 }
-const pc=(m,n)=>n?(m/n*100).toFixed(1)+'%':'–';
-const fr=a=>`${a[1]}/${a[0]} <small>${pc(a[1],a[0])}</small>`;
-function cards(r){
-  return `<div class="cards">${[['Points',r.pts],['Shots',r.n],['Makes',r.mk],['Misses',r.n-r.mk],['FG%',pc(r.mk,r.n)],['2PT',fr(r['2'])],['3PT',fr(r['3'])],['Layups',fr(r.L)]].map(([l,v])=>`<div class="k"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+async function shareTeam(){
+ const snapshot={app:'Basketball Shot Map',version:3,teams:[currentTeam()],games:games.filter(g=>g.teamId===selectedTeamId),selectedTeamId,shotCounter};
+ const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(snapshot))));
+ const url=location.href.split('#')[0]+'#shared='+encoded;
+ if(url.length>90000){alert('This team has too much data for a share link. Use Export backup instead.');return;}
+ try{if(navigator.share){await navigator.share({title:currentTeam().name+' Basketball Shot Map',text:'View this basketball team’s shot maps and stats:',url});}
+ else{await navigator.clipboard.writeText(url);alert('Share link copied! Send it to the person you want to share with.');}}
+ catch(e){if(e.name!=='AbortError'){try{await navigator.clipboard.writeText(url);alert('Share link copied!');}catch(_){prompt('Copy this share link:',url);}}}
 }
-function table(rows,first){
-  if(!rows.length)return '<p class="mut">No shots recorded yet.</p>';
-  return `<div class="tw"><table><thead><tr><th>${first}</th><th>PTS</th><th>Shots</th><th>Made</th><th>Missed</th><th>FG%</th><th>2PT</th><th>3PT</th><th>Layup</th><th>Fadeaway</th><th>Contested</th></tr></thead><tbody>${rows.map(([l,r])=>`<tr><td>${l}</td><td><b>${r.pts}</b></td><td>${r.n}</td><td>${r.mk}</td><td>${r.n-r.mk}</td><td>${pc(r.mk,r.n)}</td><td>${fr(r['2'])}</td><td>${fr(r['3'])}</td><td>${fr(r.L)}</td><td>${fr(r.F)}</td><td>${fr(r.C)}</td></tr>`).join('')}</tbody></table></div>`;
-}
-function playerRows(shots){
-  const by={};shots.forEach(s=>(by[s.p]=by[s.p]||[]).push(s));
-  return Object.keys(by).map(id=>{const p=pl(id);return[`<b>#${esc(p.num)}</b> ${esc(p.name)}`,calc(by[id])]}).sort((a,b)=>b[1].pts-a[1].pts);
-}
-
-/* ---------- court ---------- */
-function courtSVG(shots,mode){
-  let m='';
-  for(const s of shots){
-    const col=s.m?'var(--good)':'var(--bad)',p=pl(s.p);
-    m+=`<g class="shot" data-id="${s.id}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})">`
-      +(s.c?'<circle r="14" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="3 3"/>':'')
-      +(s.m?(s.t=='L'?`<rect x="-9" y="-9" width="18" height="18" rx="4" fill="${col}" stroke="#fff" stroke-width="1.5"/>`:`<circle r="10" fill="${col}" stroke="#fff" stroke-width="1.5"/>`)+`<text y="3.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${esc(p?p.num:'')}</text>`
-        :`<path d="M-7-7L7 7M7-7L-7 7" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>`)
-      +(s.f?'<text x="10" y="-8" font-size="10" font-weight="800" fill="var(--warn)">F</text>':'')+'</g>';
-  }
-  return `<svg class="court" data-m="${mode}" viewBox="0 0 500 470"><rect width="500" height="470" fill="var(--court)" rx="10"/><g fill="none" stroke="var(--line)" stroke-width="2.5"><rect x="190" y="0" width="120" height="190"/><circle cx="250" cy="190" r="60"/><path d="M30 0V141.5A237.5 237.5 0 0 0 470 141.5V0"/><path d="M210 52A40 40 0 0 0 290 52"/><path d="M220 40H280"/><path d="M190 470A60 60 0 0 1 310 470"/><circle cx="250" cy="52" r="7" stroke="var(--rim)"/><rect x="1" y="1" width="498" height="468" rx="10"/></g>${m}</svg><div class="legend">● made · ✕ missed · ■ layup · dashed ring = contested · F = fadeaway · number = jersey</div>`;
-}
-
-/* ---------- views ---------- */
-function btn(a,v,label,on,cls){return `<button class="chip ${cls||''} ${on?'on':''}" data-a="${a}" data-v="${v}">${label}</button>`}
-function vGame(){
-  if(!S.teams.length)return `<div class="card empty"><h2>Welcome to HoopMap</h2><p class="mut">Create a team and add players, then start a game.</p>${RO?'':'<button class="btn pri" data-a="tab" data-v="teams">Set up a team</button>'}</div>`;
-  const g=game(S.game),t=g&&team(g.teamId);
-  let h='<div class="card"><div class="row"><select data-f="gsel">'+(S.games.length?S.games.map(x=>`<option value="${x.id}" ${x.id==S.game?'selected':''}>${esc(x.name)} – ${esc(team(x.teamId).name)}${x.done?' ✔':''}</option>`).join(''):'<option>No games yet</option>')+'</select>';
-  if(g&&!RO)h+=g.done?'<button class="btn" data-a="reopen">Reopen game</button>':'<button class="btn pri" data-a="done">✔ Done</button>';
-  if(g&&!RO)h+='<button class="btn dng sm" data-a="delgame">Delete game</button>';
-  h+='</div>';
-  if(!RO)h+=`<details ${g?'':'open'}><summary class="mut" style="cursor:pointer">New game</summary><form data-form="newgame" class="row" style="margin-top:8px"><input name="n" placeholder="Game name (e.g. vs Eagles)" maxlength="40" required><select name="t">${S.teams.map(x=>`<option value="${x.id}" ${x.id==S.team?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn pri">Create game</button></form></details>`;
-  h+='</div>';
-  if(!g)return h;
-  if(!sel.p||!t.players.some(p=>p.id==sel.p))sel.p=t.players[0]?t.players[0].id:null;
-  const r=calc(g.shots);
-  h+='<div class="grid"><div class="card">';
-  if(!RO){
-    h+=g.done?'<p class="mut">This game is completed. Reopen it to add shots (you can still tap a shot to correct it).</p>':
-      (t.players.length?`<div class="chips">${t.players.map(p=>btn('selp',p.id,`#${esc(p.num)} ${esc(p.name)}`,sel.p==p.id)).join('')}</div>
-      <div class="chips">${['2','3','L'].map(k=>btn('selt',k,TL[k],sel.t==k)).join('')}${btn('selm','1','Made',sel.m,'g')}${btn('selm','0','Missed',!sel.m,'r')}${btn('selc','',  'Contested',sel.c)}${btn('self','','Fadeaway',sel.f)}</div>
-      <p class="mut">Pick the options, then tap the court where the shot was taken. Tap a marker to edit it.</p>`:'<p class="mut">Add players to this team in the Teams tab first.</p>');
-  }
-  h+=courtSVG(g.shots,'game')+`</div><div class="card"><h2>${esc(g.name)} · ${esc(t.name)}</h2>${cards(r)}</div></div>`;
-  h+=`<div class="card"><h2>Player stats</h2>${table(playerRows(g.shots),'Player')}</div>`;
-  return h;
-}
-function vTeams(){
-  const t=team(S.team);
-  let h=`<div class="card"><h2>Teams</h2><div class="chips">${S.teams.map(x=>btn('selteam',x.id,esc(x.name),x.id==S.team)).join('')||'<span class="mut">No teams yet.</span>'}</div>${RO?'':'<form data-form="newteam" class="row"><input name="n" placeholder="New team name" maxlength="40" required><button class="btn pri">Add team</button></form>'}</div>`;
-  if(t){
-    h+=`<div class="card"><div class="row between"><input class="ghost" value="${esc(t.name)}" data-f="tn" maxlength="40" ${RO?'disabled':''}>${RO?'':'<button class="btn dng sm" data-a="delteam">Delete team</button>'}</div>`;
-    h+=t.players.map(p=>`<div class="prow"><input class="num" value="${esc(p.num)}" data-f="pj" data-id="${p.id}" maxlength="3" inputmode="numeric" placeholder="#" ${RO?'disabled':''}><input value="${esc(p.name)}" data-f="pn" data-id="${p.id}" maxlength="30" ${RO?'disabled':''}>${RO?'':`<button class="btn dng sm" data-a="delp" data-v="${p.id}">Remove</button>`}</div>`).join('')||'<p class="mut">No players yet.</p>';
-    if(!RO)h+='<form data-form="newplayer" class="prow"><input class="num" name="j" placeholder="#" maxlength="3" inputmode="numeric" required><input name="n" placeholder="Player name" maxlength="30" required><button class="btn pri sm">Add player</button></form>';
-    h+='</div>';
-  }
-  return h;
-}
-function vOverall(){
-  const gsT=S.games.filter(g=>!ov.team||g.teamId==ov.team);
-  if(ov.scope!='done'&&ov.scope!='all'&&!gsT.some(g=>g.id==ov.scope))ov.scope='done';
-  const players=S.teams.filter(t=>!ov.team||t.id==ov.team).flatMap(t=>t.players.map(p=>({...p,tn:t.name})));
-  if(ov.player&&!players.some(p=>p.id==ov.player))ov.player='';
-  const gs=ov.scope=='done'?gsT.filter(g=>g.done):ov.scope=='all'?gsT:gsT.filter(g=>g.id==ov.scope);
-  const all=gs.flatMap(g=>g.shots),shots=ov.player?all.filter(s=>s.p==ov.player):all;
-  let h=`<div class="card"><div class="row"><select data-f="ovt"><option value="">All teams</option>${S.teams.map(t=>`<option value="${t.id}" ${ov.team==t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
-  <select data-f="ovp"><option value="">All players</option>${players.map(p=>`<option value="${p.id}" ${ov.player==p.id?'selected':''}>#${esc(p.num)} ${esc(p.name)}${ov.team?'':' ('+esc(p.tn)+')'}</option>`).join('')}</select>
-  <select data-f="ovs"><option value="done" ${ov.scope=='done'?'selected':''}>All completed games</option><option value="all" ${ov.scope=='all'?'selected':''}>All games (incl. in progress)</option>${gsT.map(g=>`<option value="${g.id}" ${ov.scope==g.id?'selected':''}>${esc(g.name)}${g.done?' ✔':''}</option>`).join('')}</select></div>
-  <p class="mut">${gs.length} game${gs.length==1?'':'s'} · ${shots.length} shot${shots.length==1?'':'s'} shown</p></div>`;
-  h+=`<div class="grid"><div class="card">${courtSVG(shots,'ov')}</div><div class="card"><h2>${ov.player?esc(pl(ov.player).name):'Combined'} totals</h2>${cards(calc(shots))}</div></div>`;
-  h+=`<div class="card"><h2>Player comparison</h2>${table(playerRows(shots),'Player')}</div>`;
-  if(!ov.player){
-    const rows=S.teams.filter(t=>!ov.team||t.id==ov.team).map(t=>[esc(t.name),calc(gs.filter(g=>g.teamId==t.id).flatMap(g=>g.shots))]).filter(r=>r[1].n);
-    h+=`<div class="card"><h2>Team stats</h2>${table(rows,'Team')}</div>`;
-  }
-  return h;
-}
-function render(){
-  const y=scrollY;let h='';
-  if(err)h+=`<div class="ban err">${esc(err)}</div>`;
-  if(RO)h+='<div class="ban">Viewing a shared snapshot (read-only). <button class="btn sm" data-a="import">Save a copy to my device</button><button class="btn sm" data-a="exit">Close</button></div>';
-  h+=`<nav class="tabs">${[['game','Game'],['overall','Overall'],['teams','Teams']].map(([k,l])=>`<button class="${tab==k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav>`;
-  h+=tab=='teams'?vTeams():tab=='overall'?vOverall():vGame();
-  $('#app').innerHTML=h;scrollTo(0,y);
-}
-
-/* ---------- editing a shot ---------- */
-function findShot(id){for(const g of S.games){const s=g.shots.find(s=>s.id==id);if(s)return{s,g}}}
-function drawEdit(){
-  const f=findShot(ed),d=$('#dlg');if(!f){d.close();return}
-  const{s,g}=f,t=team(g.teamId);
-  d.innerHTML=`<h3>Edit shot</h3><div class="mut">${esc(g.name)}</div>
-  <label>Player</label><select data-f="ep">${t.players.map(p=>`<option value="${p.id}" ${p.id==s.p?'selected':''}>#${esc(p.num)} ${esc(p.name)}</option>`).join('')}</select>
-  <label>Shot type</label><div class="chips">${['2','3','L'].map(k=>btn('et',k,TL[k],s.t==k)).join('')}</div>
-  <label>Result</label><div class="chips">${btn('em','1','Made',s.m,'g')}${btn('em','0','Missed',!s.m,'r')}</div>
-  <label>Attributes</label><div class="chips">${btn('ec','','Contested',s.c)}${btn('ef','','Fadeaway',s.f)}</div>
-  <p class="mut">Points: ${pts(s)}</p><div class="row between"><button class="btn dng" data-a="edel">Delete shot</button><button class="btn pri" data-a="eclose">Done</button></div>`;
-}
-function openEdit(id){ed=id;drawEdit();$('#dlg').showModal()}
-function edit(fn){const f=findShot(ed);if(!f)return;fn(f.s);save();drawEdit();render()}
-
-/* ---------- sharing ---------- */
-const b64=u8=>{let s='';u8.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-async function enc(o){
-  let u=new TextEncoder().encode(JSON.stringify(o)),p='r';
-  if(window.CompressionStream){u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());p='z'}
-  return p+b64(u);
-}
-async function dec(t){
-  let u=Uint8Array.from(atob(t.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-  if(t[0]=='z')u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-  else if(t[0]!='r')throw new Error('bad');
-  return JSON.parse(new TextDecoder().decode(u));
-}
-async function share(){
-  const d=$('#sdlg');
-  if(!S.teams.length){toast('Nothing to share yet');return}
-  const url=location.origin+location.pathname+'#s='+await enc(clean(S));
-  d.innerHTML=`<h3>Share your stats</h3><p class="mut">Anyone with this link can view your teams, games, shots and stats – no account needed. It is a snapshot of your data right now.</p><input id="surl" readonly value="${esc(url)}" style="width:100%" onfocus="this.select()">${url.length>8000?'<p class="mut">This link is long. Some apps may cut it off – test it before sending.</p>':''}<div class="row" style="margin-top:12px"><button class="btn pri" data-a="copy">Copy link</button>${navigator.share?'<button class="btn" data-a="nshare">Share…</button>':''}<button class="btn" data-a="sclose">Close</button></div>`;
-  d.showModal();
-}
-function importCopy(){
-  const m=load(),inc=clean(S);
-  inc.teams.forEach(t=>{if(!m.teams.some(x=>x.id==t.id))m.teams.push(t)});
-  inc.games.forEach(g=>{if(!m.games.some(x=>x.id==g.id))m.games.push(g)});
-  try{localStorage.setItem(K,JSON.stringify(m))}catch(e){toast('Could not save');return}
-  history.replaceState(null,'',location.pathname);location.reload();
-}
-
-/* ---------- events ---------- */
-function courtClick(e,sv){
-  const sh=e.target.closest('.shot');
-  if(sv.dataset.m!='game'||RO)return;
-  if(sh){openEdit(sh.dataset.id);return}
-  const g=game(S.game);
-  if(g.done){toast('Game is completed – reopen it to add shots');return}
-  if(!sel.p){toast('Add a player to this team first');return}
-  const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
-  const q=pt.matrixTransform(sv.getScreenCTM().inverse());
-  g.shots.push({id:uid(),p:sel.p,x:Math.round(Math.max(8,Math.min(492,q.x))*10)/10,y:Math.round(Math.max(8,Math.min(462,q.y))*10)/10,t:sel.t,m:sel.m,c:sel.c,f:sel.f});
-  save();render();
-}
-document.addEventListener('click',async e=>{
-  const sv=e.target.closest('svg.court');
-  if(sv){courtClick(e,sv);return}
-  const b=e.target.closest('[data-a]');if(!b)return;
-  const a=b.dataset.a,v=b.dataset.v,t=team(S.team),g=game(S.game);
-  switch(a){
-    case'tab':tab=v;break;
-    case'theme':{const n=document.documentElement.dataset.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('hoopmap.theme',n)}catch(x){}return}
-    case'selp':sel.p=v;break;case'selt':sel.t=v;break;case'selm':sel.m=v=='1';break;
-    case'selc':sel.c=!sel.c;break;case'self':sel.f=!sel.f;break;
-    case'selteam':S.team=v;break;
-    case'done':g.done=true;toast('Game marked as completed');break;
-    case'reopen':g.done=false;break;
-    case'delgame':if(!confirm('Delete this game and all its shots?'))return;S.games=S.games.filter(x=>x.id!=g.id);break;
-    case'delteam':if(!confirm('Delete this team, its players and its games?'))return;S.games=S.games.filter(x=>x.teamId!=t.id);S.teams=S.teams.filter(x=>x.id!=t.id);break;
-    case'delp':{const p=pl(v);if(!confirm(`Remove ${p.name}? Their recorded shots will be deleted too.`))return;t.players=t.players.filter(x=>x.id!=v);S.games.forEach(x=>x.shots=x.shots.filter(s=>s.p!=v));break}
-    case'et':edit(s=>s.t=v);return;case'em':edit(s=>s.m=v=='1');return;
-    case'ec':edit(s=>s.c=!s.c);return;case'ef':edit(s=>s.f=!s.f);return;
-    case'edel':{const f=findShot(ed);f.g.shots=f.g.shots.filter(s=>s.id!=ed);save();$('#dlg').close();render();return}
-    case'eclose':$('#dlg').close();return;
-    case'sclose':$('#sdlg').close();return;
-    case'share':share();return;
-    case'copy':{const i=$('#surl');i.select();try{await navigator.clipboard.writeText(i.value)}catch(x){document.execCommand('copy')}toast('Link copied');return}
-    case'nshare':try{await navigator.share({title:'HoopMap stats',url:$('#surl').value})}catch(x){}return;
-    case'import':importCopy();return;
-    case'exit':history.replaceState(null,'',location.pathname);location.reload();return;
-  }
-  fix();save();render();
-});
-document.addEventListener('change',e=>{
-  const el=e.target,f=el.dataset.f;if(!f)return;
-  const t=team(S.team);
-  switch(f){
-    case'gsel':S.game=el.value;{const g=game(el.value);if(g)S.team=g.teamId}break;
-    case'ovt':ov.team=el.value;break;case'ovp':ov.player=el.value;break;case'ovs':ov.scope=el.value;break;
-    case'tn':if(RO)return;t.name=el.value.trim()||t.name;break;
-    case'pn':if(RO)return;pl(el.dataset.id).name=el.value.trim()||pl(el.dataset.id).name;break;
-    case'pj':if(RO)return;pl(el.dataset.id).num=el.value.trim().slice(0,3);break;
-    case'ep':edit(s=>s.p=el.value);return;
-  }
-  fix();save();render();
-});
-document.addEventListener('submit',e=>{
-  const f=e.target.dataset.form;if(!f)return;e.preventDefault();if(RO)return;
-  const d=new FormData(e.target),n=String(d.get('n')||'').trim();if(!n)return;
-  if(f=='newteam'){const t={id:uid(),name:n,players:[]};S.teams.push(t);S.team=t.id}
-  if(f=='newplayer')team(S.team).players.push({id:uid(),name:n,num:String(d.get('j')||'').trim()});
-  if(f=='newgame'){const g={id:uid(),name:n,teamId:d.get('t'),done:false,shots:[]};S.games.push(g);S.game=g.id;S.team=g.teamId;sel.p=null}
-  fix();save();render();
-});
-/* tooltip (hover on desktop, tap on touch) */
-const tip=$('#tip');let tt;
-function showTip(e){
-  const g=e.target.closest&&e.target.closest('.shot');
-  if(!g){tip.style.display='none';return}
-  const f=findShot(g.dataset.id);if(!f)return;const s=f.s,p=pl(s.p);
-  tip.innerHTML=`<b>${esc(p.name)}</b> (#${esc(p.num)})<br>${TL[s.t]} · ${s.m?'Made':'Missed'}<br>${s.c?'Contested':'Uncontested'} · ${s.f?'Fadeaway':'Normal'}<br>${pts(s)} point${pts(s)==1?'':'s'}`;
-  tip.style.display='block';
-  tip.style.left=Math.max(6,Math.min(e.clientX+12,innerWidth-200))+'px';tip.style.top=Math.min(e.clientY+12,innerHeight-110)+'px';
-  clearTimeout(tt);if(e.pointerType!='mouse')tt=setTimeout(()=>tip.style.display='none',2500);
-}
-document.addEventListener('pointerover',showTip);document.addEventListener('pointermove',e=>{if(e.pointerType=='mouse')showTip(e)});
-document.addEventListener('pointerdown',showTip);
-document.addEventListener('pointerout',e=>{if(e.pointerType=='mouse'&&e.target.closest&&e.target.closest('.shot'))tip.style.display='none'});
-
-/* ---------- boot ---------- */
-(async()=>{
-  S=load();
-  if(location.hash.startsWith('#s=')){
-    try{S=clean(await dec(location.hash.slice(3)));RO=true;tab='overall'}
-    catch(e){S=load();err='That shared link is invalid or damaged, so it could not be opened. Showing your saved data instead.'}
-  }
-  fix();render();
-})();
-</script>
-</body>
-</html>
+function exportBackup(){const data={app:'Basketball Shot Map',version:3,exportedAt:new Date().toISOString(),teams,games,selectedTeamId,selectedGameId,shotCounter};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='basketball-shot-map-backup.json';a.click();URL.revokeObjectURL(url);}
+function importBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.games)||!d.games.length)throw Error('Backup has no saved games.');if(Array.isArray(d.teams)){teams=d.teams;games=d.games;selectedTeamId=Number(d.selectedTeamId)||teams[0].id;}else{const roster=Array.isArray(d.players)?d.players.slice(0,15):makeRoster();teams=[{id:1,name:'Team 1',players:roster}];games=d.games.map(g=>({...g,teamId:1}));selectedTeamId=1;}selectedGameId=games.find(g=>g.teamId===selectedTeamId)?.id||games[0].id;shotCounter=Number(d.shotCounter)||1;selectedShotId=null;save();renderAll();alert('Backup imported successfully.');}catch(err){alert('Could not import backup: '+err.message);}e.target.value='';};reader.readAsText(file);}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function migrateLegacy(d){if(Array.isArray(d.teams)&&d.teams.length){teams=d.teams;games=Array.isArray(d.games)?d.games:games;selectedTeamId=Number(d.selectedTeamId)||teams[0].id;selectedGameId=Number(d.selectedGameId)||games.find(g=>g.teamId===selectedTeamId)?.id||games[0].id;shotCounter=Number(d.shotCounter)||1;return;}if(Array.isArray(d.players)){const roster=d.players.slice(0,15).map((p,i)=>({id:Number(p.id)||i+1,num:Number(p.num)||i+1,name:p.name||ROSTER_NAMES[i]||('Player '+(i+1))}));teams=[{id:1,name:'Team 1',players:roster}];if(Array.isArray(d.games)&&d.games.length)games=d.games.map(g=>({...g,teamId:1,completed:!!g.completed}));else{const shots=d.players.flatMap((p,i)=>(Array.isArray(p.shots)?p.shots:[]).map(s=>({...s,playerId:Number(p.id)||i+1})));games=[{id:1,teamId:1,name:'Game 1',shots,completed:false}];}selectedTeamId=1;selectedGameId=Number(d.selectedGameId)||games[0].id;shotCounter=Number(d.shotCounter)||Math.max(1,...games.flatMap(g=>g.shots).map(s=>Number(s.id)||0))+1;}}
+try{const shared=location.hash.match(/#shared=([^&]+)/);if(shared){const d=JSON.parse(decodeURIComponent(escape(atob(shared[1]))));if(Array.isArray(d.teams)&&Array.isArray(d.games)){teams=d.teams;games=d.games;selectedTeamId=Number(d.selectedTeamId)||teams[0].id;selectedGameId=games.find(g=>g.teamId===selectedTeamId)?.id||games[0].id;shotCounter=Number(d.shotCounter)||1;history.replaceState(null,'',location.pathname+location.search);save();}}else{const raw=localStorage.getItem(STORE);if(raw)migrateLegacy(JSON.parse(raw));}}catch(e){console.error('Could not load shared team',e);}
+renderAll();
+</script></body></html>
